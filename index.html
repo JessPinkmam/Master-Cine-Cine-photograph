@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Master Cine v2.0 离线电影摄影提示词工作台"><title>Master Cine | 镜头工作台</title>
+<style>
+:root{color-scheme:dark;--ink:#121416;--box:#1c2024;--line:#454a4c;--paper:#f5efe3;--muted:#c5c6bf;--gold:#ffc686}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:1rem/1.58 system-ui,sans-serif}main,header,footer{width:min(1090px,calc(100% - 32px));margin:auto}header{padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px}header a,.source a{color:var(--gold)}.eyebrow{color:var(--gold);font-size:.92rem;font-weight:800;letter-spacing:.16em}h1{font-size:clamp(2.45rem,7vw,5.1rem);line-height:1.04;letter-spacing:-.035em;margin:.15em 0 .27em}h1 em{color:var(--gold);font-style:normal}h2{margin:0 0 .5em;font-size:1.25rem}.hero{padding:42px 0 25px}.hero p{margin:.3em 0;max-width:660px;color:var(--muted)}.bench{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel,.source article{background:var(--box);border:1px solid var(--line);border-radius:10px;padding:clamp(14px,2.5vw,24px);min-width:0}.row,.source{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:.95rem;margin:.65em 0 .2em;font-weight:650}input,select,textarea,button{font:inherit;color:inherit}input,select,textarea{width:100%;background:#111416;border:1px solid #5b6166;border-radius:6px;padding:.52em .65em}textarea{resize:vertical}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button{border:1px solid #757874;border-radius:6px;background:transparent;padding:.48em .76em;cursor:pointer}button:hover:not(:disabled){border-color:var(--gold)}button:disabled{opacity:.46;cursor:default}.primary{background:var(--gold);color:#21150e;border-color:var(--gold);font-weight:750}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:.85em 0}.note,#status,footer{color:var(--muted);font-size:.92rem}.note{margin:.35em 0}.source{grid-template-columns:repeat(3,1fr);margin:14px 0 30px}.source p{margin:0 0 12px}footer{border-top:1px solid var(--line);padding:16px 0 30px}details{margin-top:15px}summary{cursor:pointer;color:var(--gold)}@media(max-width:740px){.bench,.source{grid-template-columns:1fr}.hero{padding-top:28px}header{flex-wrap:wrap}}@media(max-width:360px){.row{grid-template-columns:1fr}}[hidden]{display:none!important}
+</style></head><body>
+<header><strong>MASTER CINE / 2.0</strong><a href="#bench">离线工作台</a></header>
+<main><section class="hero"><span class="eyebrow">SHOT DESIGN WORKBENCH</span><h1>先决定，<br><em>观众看见什么。</em></h1><p>以观看目标选镜头。出稿、找灵感和单变量 A/B 各自独立。这个页面离线组合提示词，不调用模型，也不上传输入。</p></section>
+<section class="bench" id="bench"><form class="panel" id="form"><h2>镜头设定</h2>
+<label for="subject">主体（必填）</label><input id="subject" name="subject" required maxlength="260" placeholder="如：窗边的桌面石质喷泉">
+<label for="goal">观众第一眼应该看到</label><input id="goal" name="goal" maxlength="240" placeholder="如：水落下时带出的石材纹理">
+<div class="row"><div><label for="use">用途</label><select id="use" name="use"><option value="still">静态图</option><option value="video">视频</option><option value="amazon">亚马逊独立附图</option></select></div>
+<div><label for="ratio">画幅</label><input id="ratio" name="ratio" maxlength="30" placeholder="未指定保持开放"></div></div>
+<div class="row"><div><label for="mode">交付模式</label><select id="mode" name="mode"><option value="one">直接出稿</option><option value="ideas">找灵感</option><option value="ab">A/B 对照</option></select></div>
+<div><label for="method">视觉机制</label><select id="method" name="method"><option value="">按用途起步</option></select></div></div>
+<div id="count-wrap" hidden><label for="count">方向数（1–5）</label><input id="count" name="count" type="number" min="1" max="5" value="3"></div>
+<label for="scene">场景</label><input id="scene" name="scene" maxlength="300" placeholder="如：暮色中的木桌，侧窗柔光">
+<label for="action">主体或环境的变化</label><input id="action" name="action" maxlength="300" placeholder="如：水沿实拍出水口落下">
+<label for="locks">不可改动</label><input id="locks" name="locks" maxlength="360" placeholder="如：外形、石材本色、出水口">
+<label for="ref">参考和借用范围</label><input id="ref" name="ref" maxlength="360" placeholder="如：参考图 A 锁定结构，图 B 只借侧光">
+<div class="controls"><button class="primary" type="submit">生成提示词</button><button type="button" id="example">载入喷泉示例</button></div></form>
+<section class="panel" aria-label="输出"><h2>成品提示词</h2><p class="note">没有指定画幅时，只有独立亚马逊附图使用 1:1。在找灵感时，各方向不强制共享一套构图。</p>
+<label for="output">输出</label><textarea id="output" rows="17" readonly placeholder="填入主体，点击生成。"></textarea>
+<div class="controls"><button type="button" id="copy" disabled>复制成品</button><button type="button" id="download" disabled>下载 TXT</button></div>
+<p id="status" role="status" aria-live="polite"></p><details><summary>可复制给 AI 的完整 Meta Prompt</summary><label for="meta">Meta Prompt v2.0</label><textarea id="meta" rows="10" readonly></textarea><div class="controls"><button type="button" id="copy-meta">复制 Meta Prompt</button></div></details>
+</section></section>
+<section aria-labelledby="reference"><h2 id="reference" style="margin-top:28px">三组看片练习</h2><div class="source"><article><h2>马利克 · 观看位置</h2><p>比较观众是在外观察，还是从人物的体验看环境。</p><a href="https://www.criterion.com/films/213-days-of-heaven">天堂之日</a> · <a href="https://www.criterion.com/films/28576-the-tree-of-life">生命之树</a></article>
+<article><h2>黑泽明 · 调度</h2><p>只看站位、朝向和空地怎样让一组人读成一个整体。</p><a href="https://www.criterion.com/films/165-seven-samurai">七武士</a> · <a href="https://www.criterion.com/films/543-high-and-low">天国与地狱</a></article>
+<article><h2>阿巴斯 · 留白</h2><p>同样看见动作，比较观众知道或不知道什么。</p><a href="https://www.criterion.com/films/28077-through-the-olive-trees">橄榄树下的情人</a> · <a href="https://www.criterion.com/films/242-taste-of-cherry">樱桃的滋味</a></article></div></section></main>
+<footer>单文件 · 无网络依赖。看片链接需要网络。机制是创作建议，不是作者的固定拍法。</footer>
+<script>
+const METHODS=[
+ ['space','以距离表达处境','把主体放在环境中的可辨位置，保留一个比例参照，让观众先读空间，再读主体。','保持主体与场景，只收紧取景，让轮廓和局部细节先于环境被读到。','观看距离','远处看处境，近处看细节。'],
+ ['gaze','用视线组织人物','让人物前后错层并共同看向同一处；用站位和朝向形成清楚的视觉方向。','仍用同一群人和站位，只把视线分向不同位置，让观众逐个读人物的反应。','视线方向','共同等待变成分别观察。'],
+ ['reveal','保留画外信息','让一个清楚的视觉线索出现在画内，其来由保留在画外，不追加解释性元素。','保留原线索、站位和光线，只开放原先挡住来源的那一小块视野。','信息遮挡','先猜原因，或直接看见原因。'],
+ ['layers','用光分开前后景','用可解释的侧光保留主体轮廓，背景明暗对比逐层减弱，远近关系清楚。','保持光向和位置，只提高远处的可辨反差，让背景与主体更平等地被看见。','背景对比','退入空气的远景变得同样可读。'],
+ ['time','让显露形成节奏','把关键细节放在真实的遮挡边缘；优先让一个清楚的线索被看见，其余稍后揭示。','保留机位和行动，只把遮挡开口加宽，让同一细节更早被看见。','遮挡开口','观众获得线索的时刻不同。'],
+ ['texture','让光读出材质','让可解释的斜侧光扫过表面，保留真实纹理、不溢出的亮部和可辨的暗面。','构图和光方向不变，只将影子一侧的环境反光减弱，保留主体原色。','暗部可读性','一版先读表面纹理，另一版先读受光面轮廓。']
+];
+function build(input) {
+ const clean=v=>String(v??'').trim();
+ const i=Object.fromEntries(Object.entries(input).map(([k,v])=>[k,clean(v)]));
+ if(!i.subject) return '';
+ const title=i.use==='video'?'视频':i.use==='amazon'?'亚马逊独立附图':'静态图';
+ const ratio=i.ratio || (i.use==='amazon'?'1:1':'');
+ const chosen=METHODS.find(m=>m[0]===i.method) || (i.use==='video'?METHODS[4]:i.use==='amazon'?METHODS[5]:METHODS[0]);
+ const base=[title+'：'+i.subject+(i.scene?'。场景：'+i.scene:'')+'。', i.goal?'观看目标：'+i.goal+'。':'', ratio?'交付画幅：'+ratio+'。':'',
+  i.use==='amazon'?'保持实拍可证的结构、比例、材质、本色与功能；关键轮廓不被遮挡，不编造不可见的部件。':'',
+  i.locks?'不可改动：'+i.locks+'。':'',i.ref?'只按标明范围借用参考，不用风格参考改写主体事实：'+i.ref+'。':''].filter(Boolean);
+ const timeline=i.use==='video'
+  ? ['起幅：先交代主体与环境的可见关系。',i.action?'变化：'+i.action+'。':'变化：让已有的行为或光线变化推进信息，不添加未指定的事件。','落幅：停在观看目标可读的画面。默认机位固定，用户指定运镜则以指定要求为准。']
+  : [i.action?'定格在这个动作中最清楚的一瞬：'+i.action+'。':'定格一个可见的瞬间。'];
+ const render=(m,variant)=>[...base,variant==='B'?m[3]:m[2],...timeline].join('\n');
+ if(i.mode==='ab')return 'A｜'+chosen[1]+'\n'+render(chosen,'A')+'\n\nB｜只改变'+chosen[4]+'\n'+render(chosen,'B')+'\n\n观看差异：'+chosen[5];
+ if(i.mode==='ideas'){
+   const compatible=METHODS.filter(m=>m[0]!=='gaze'||i.method==='gaze');
+   const pool=[chosen,...compatible.filter(m=>m!==chosen)];
+   const count=Math.min(pool.length,Math.max(1,Math.floor(Number(i.count)||3)));
+   return pool.slice(0,count).map((m,j)=>(j+1)+'. '+m[1]+'\n'+render(m,'A')).join('\n\n');
+ }
+ return render(chosen,'A');
+}
+const META="你是电影摄影提示词生成器。你的任务是把叙事意图写成观众能看见、创作者能执行的摄影选择。只交付提示词，不声称已经拍摄、生成或看过未提供的素材。\n\n【输入】\n必填：主体。\n按需提供：场景、动作、用途（静态／视频／亚马逊独立附图等）、观众先看到或感受到什么、不可改动项、画幅、参考和借用范围、模式（出稿／找灵感／A/B），以及数量。\n参考可以是图片、影片段落、风格卡或个人描述。区分定义主体的参考与定义风格的参考；只有产品实拍不等于指定了风格。\n\n【选择】\n1. 先保留可核实的主体事实、用户明确要求和交付约束，再选风格。商品的形态、尺寸比例、本色、材质与现有功能不应被风格改写；不凭空补水泵位置、出水口等不可见结构。只在缺失或冲突会实质影响结果时问一个最小问题。\n2. 先决定观众第一眼看哪里、接下来发现什么、是否有什么留在画外。再选能达成目标的机位、画面关系、光的任务和动作。只写有作用的选择，不要求每个镜头都同时有三层构图、运镜、颗粒、色板或镜头参数。\n3. 有参考时只借本次相关的视觉做法；可以直接执行自定义风格，也可以使用库外方向。多参考融合时明确各参考负责的维度，例如 A 管光、B 管构图，不叠加冲突指令。无参考时从观看目标出发，不强行套名字。\n4. 参考研究区分【实帧可见】【主创证实】【创作推断】。精确焦距、光圈、滤镜和布光器材如作为制作事实，须有作品、场景和来源；不能从一张静帧推断运镜、镜头时长或实际器材。出处如需要放在提示词之外。用可见关系取代作者名字和「电影感」等泛词。\n5. 未指定用途，按静态图；未指定画幅，仅亚马逊独立附图默认 1:1，其他用途不锁定比例。静态只写一个可见瞬间；视频写起幅、画内变化和落幅，说明主体、环境和摄影机谁在动，允许固定机位。\n\n【交付】\n- 出稿：默认一段可复制的成品提示词；有必要时追加一句事实缺口或验收提醒。用户要求拆解时，再分项说明。\n- 找灵感：给不同的视觉机制，每个方向说清第一眼和主要手段。按用户要求的数量；未指定先给 3 个。矩阵或拼图仅在用户要求时采用。\n- A/B：固定主体、事件、场景、画幅及相关硬约束，只改一个指定摄影变量；输出完整 A 与 B 两版并说明观看差异。要比较两套完整风格时，称为「风格对照」，不要声称是单变量实验。\n\n【可选的视觉机制】\n不够近／太近：调整主体相对环境的大小，让人先读表情或先读处境。\n共视／分视：改变站位、朝向、视线及空隙，让观众读到一致或分歧。\n显露／遮挡：用前景开口或画外空间控制信息，不遮需要辨认的商品部件。\n光写距离／写时间：用对比渐弱表达远近，或用可见明暗变化表达先后。\n累加／中断：让线索逐步出现，或者借可解释的遮挡延迟目标出现。\n质感与层次：根据主体保留关键边缘、实物纹理和颜色；柔化只作用在需要退后的区域。\n\n现在按我的需求执行。\n主体：\n场景与动作：\n用途：\n观众第一眼应看到：\n参考及借用范围：\n不可改动项：\n画幅：\n模式与数量：";
+const f=document.querySelector('#form'), out=document.querySelector('#output'), status=document.querySelector('#status');
+const $=id=>document.getElementById(id);
+for(const m of METHODS){const o=document.createElement('option');o.value=m[0];o.textContent=m[1];$('method').append(o);}
+$('meta').value=META;
+const state=()=>{$('count-wrap').hidden=$('mode').value!=='ideas';$('ratio').placeholder=$('use').value==='amazon'?'未填写时用 1:1':'未指定保持开放';};
+const show=()=>{out.value=build(Object.fromEntries(new FormData(f)));$('copy').disabled=$('download').disabled=!out.value;status.textContent=out.value?'已生成。':'请先填写主体。';};
+f.addEventListener('submit',e=>{e.preventDefault();show();});
+f.addEventListener('input',()=>{state();if(out.value){out.value='';$('copy').disabled=$('download').disabled=true;status.textContent='设定有改动，请重新生成。';}});
+$('example').addEventListener('click',()=>{for(const [k,v] of Object.entries({subject:'桌面石质喷泉',goal:'先辨认喷泉轮廓，再看落水和石材纹理',scene:'傍晚的窗边木桌，一束柔和侧光',action:'水从实拍出水口平稳落下',locks:'产品形状、比例、本色、出水口及真实水路',use:'amazon',ratio:'',mode:'one',method:'texture',ref:'',count:'3'}))f.elements[k].value=v;state();show();});
+async function copy(field){try{await navigator.clipboard.writeText(field.value);status.textContent='已复制。';}catch{field.focus();field.select();try{if(document.execCommand('copy')){status.textContent='已复制。';return;}}catch{}status.textContent='已选中，可按 Ctrl+C / ⌘C 复制。';}}
+$('copy').addEventListener('click',()=>copy(out));
+$('copy-meta').addEventListener('click',()=>copy($('meta')));
+$('download').addEventListener('click',()=>{const a=document.createElement('a'), u=URL.createObjectURL(new Blob([out.value],{type:'text/plain;charset=utf-8'}));a.href=u;a.download='master-cine-prompt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
+state();
+</script></body></html>
