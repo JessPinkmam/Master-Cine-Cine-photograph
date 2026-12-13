@@ -37,13 +37,19 @@ const METHODS=[
  ['time','让显露形成节奏','把关键细节放在真实的遮挡边缘；优先让一个清楚的线索被看见，其余稍后揭示。','保留机位和行动，只把遮挡开口加宽，让同一细节更早被看见。','遮挡开口','观众获得线索的时刻不同。'],
  ['texture','让光读出材质','让可解释的斜侧光扫过表面，保留真实纹理、不溢出的亮部和可辨的暗面。','构图和光方向不变，只将影子一侧的环境反光减弱，保留主体原色。','暗部可读性','一版先读表面纹理，另一版先读受光面轮廓。']
 ];
+const AMAZON_METHODS={
+ space:['space','改变商品与环境的比例','用稍宽的取景交代摆放位置，以清楚的轮廓保留商品的视觉优先级。','只收紧取景，提高商品在画面中的占比，保持同一视角、场景和光线。','取景范围','一版看清摆放关系，另一版更便于辨认材质与细节。'],
+ reveal:['reveal','保留画外信息','只把非商品的背景线索来源留在画外；商品轮廓和指定功能细节保持清晰可见。','仅露出同一非商品背景线索的来源；机位、取景、灯光与商品可见范围不变。','背景线索遮挡','一版暗示背景线索的来源，另一版直接展示来源。'],
+ time:['time','用前景控制信息量','让前景边缘只遮住非商品的背景细节，不遮商品轮廓和指定功能细节。','保持取景、光线与商品可见范围，只扩大前景开口，露出同一背景细节。','前景开口','一版让背景更简洁，另一版多交代一处环境信息。']
+};
 function build(input) {
  const clean=v=>String(v??'').trim();
  const i=Object.fromEntries(Object.entries(input).map(([k,v])=>[k,clean(v)]));
  if(!i.subject) return '';
  const title=i.use==='video'?'视频':i.use==='amazon'?'亚马逊独立附图':'静态图';
  const ratio=i.ratio || (i.use==='amazon'?'1:1':'');
- const chosen=METHODS.find(m=>m[0]===i.method) || (i.use==='video'?METHODS[4]:i.use==='amazon'?METHODS[5]:METHODS[0]);
+ const methods=i.use==='amazon'?METHODS.map(m=>AMAZON_METHODS[m[0]]??m):METHODS;
+ const chosen=methods.find(m=>m[0]===i.method) || (i.use==='video'?methods[4]:i.use==='amazon'?methods[5]:methods[0]);
  const base=[title+'：'+i.subject+(i.scene?'。场景：'+i.scene:'')+'。', i.goal?'观看目标：'+i.goal+'。':'', ratio?'交付画幅：'+ratio+'。':'',
   i.use==='amazon'?'保持实拍可证的结构、比例、材质、本色与功能；关键轮廓不被遮挡，不编造不可见的部件。':'',
   i.locks?'不可改动：'+i.locks+'。':'',i.ref?'只按标明范围借用参考，不用风格参考改写主体事实：'+i.ref+'。':''].filter(Boolean);
@@ -53,7 +59,7 @@ function build(input) {
  const render=(m,variant)=>[...base,variant==='B'?m[3]:m[2],...timeline].join('\n');
  if(i.mode==='ab')return 'A｜'+chosen[1]+'\n'+render(chosen,'A')+'\n\nB｜只改变'+chosen[4]+'\n'+render(chosen,'B')+'\n\n观看差异：'+chosen[5];
  if(i.mode==='ideas'){
-   const compatible=METHODS.filter(m=>m[0]!=='gaze'||i.method==='gaze');
+   const compatible=methods.filter(m=>m[0]!=='gaze'||i.method==='gaze');
    const pool=[chosen,...compatible.filter(m=>m!==chosen)];
    const count=Math.min(pool.length,Math.max(1,Math.floor(Number(i.count)||3)));
    return pool.slice(0,count).map((m,j)=>(j+1)+'. '+m[1]+'\n'+render(m,'A')).join('\n\n');
